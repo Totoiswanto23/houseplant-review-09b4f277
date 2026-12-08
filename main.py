@@ -9,11 +9,21 @@ import os
 
 ENTRY = "Sunlight: exceeds expectations. Watering: needs improvement — I have been thirsty since Tuesday, and he calls my brown leaves 'character'."
 
+def validate(entry):
+    """Check the entry against the bounty gates; raise ValueError on failure.
+
+    Asserts are skipped under `python -O`, so the gates are enforced
+    explicitly here instead.
+    """
+    if not 1 <= len(entry) <= 199:
+        raise ValueError(f"entry must be 1-199 characters, got {len(entry)}")
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("entry must be a single line")
+    if not entry.strip():
+        raise ValueError("entry must not be blank")
+
 def main():
-    # The gate: 1-199 characters, one line, not only whitespace.
-    assert 1 <= len(ENTRY) <= 199, "entry must be 1-199 characters"
-    assert "\n" not in ENTRY, "entry must be a single line"
-    assert ENTRY.strip(), "entry must not be blank"
+    validate(ENTRY)
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
